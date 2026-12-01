@@ -8,30 +8,7 @@ Put the cursor on a type and press `<leader>K`. Rabbithole asks your language
 server what the type is built from, then what *those* are built from, and
 shows it all as a tree:
 
-```
-╭ 🐇 Dispatch ──────────────────────────────────────────────╮
-│▾ Dispatch                dispatch.py:17                   │
-│├─ ▾ Galaxy               cosmos.py:38                     │
-││  ├─ · dict              builtin                          │
-││  ├─ · str               builtin                          │
-││  └─ ▸ StarSystem        cosmos.py:33                     │
-│├─ · list                 builtin                          │
-│├─ ▾ Courier              couriers.py:19                   │
-││  ├─ ◦ Protocol          typing.py:2091 (library)         │
-││  ├─ · str               builtin                          │
-││  ├─ ▸ Vehicle           couriers.py:13                   │
-││  ├─ ▸ Pizza             menu.py:22                       │
-││  ├─ ▸ Planet            cosmos.py:17                     │
-││  └─ ▸ DeliveryReceipt   couriers.py:27                   │
-│├─ ▾ OrderOrDisaster      dispatch.py:13                   │
-││  ├─ ▸ Order             dispatch.py:11                   │
-││  ├─ ▸ HalfEatenOrder    dispatch.py:12                   │
-││  └─ ▸ Excuse            couriers.py:30                   │
-│└─ ▾ Route                dispatch.py:10                   │
-│   ├─ · list              builtin                          │
-│   └─ ▸ Planet            cosmos.py:17                     │
-╰ l expand · h collapse · E all · ⏎ peek · o open · q close ╯
-```
+<img src="assets/map.png" alt="The type map: a tree of every type a Catalog is made of" width="700">
 
 Expand with `l`, collapse with `h`, expand a whole branch with `E`. Press
 `<CR>` on any type to see its definition in a popup.
@@ -42,25 +19,7 @@ Expand with `l`, collapse with `h`, expand a whole branch with `E`. Press
 popup and a new one opens on top, slightly offset, so you can see the chain
 you followed:
 
-```
-    queue: list[OrderOrDisaster]
-    ╭ dispatch.py:13 ───────────────────────────────────────╮
-    │type OrderOrDisaster = Order | HalfEatenOrder | Excuse │
-    ╰───╭ dispatch.py:12 ───────────────────────────────────────────────────────────╮
-        │type HalfEatenOrder = tuple[Planet, list[Slice]]  # the courier got hungry │
-        ╰───╭ menu.py:32 ────────────────────────────╮──────────────────────────────╯
-            │type Slice = tuple[Pizza, Fraction]     │
-            ╰───╭ menu.py:22 ──────────────────────────────────────────────╮
-                │@dataclass                                                │
-                │class Pizza:                                              │
-                │    name: str                                             │
-                │    crust: Crust                                          │
-                │    sauce: Sauce                                          │
-                │    cheese: CheeseBlend                                   │
-                │    toppings: list[Topping] = field(default_factory=list) │
-                │    secret: SecretIngredient | None = None                │
-                ╰──────────────────────────────────────────────────────────╯
-```
+<img src="assets/popups.png" alt="Four stacked definition popups, each slightly offset" width="700">
 
 Each popup shows the real file, so the language server, treesitter and your
 mappings all work inside it.
@@ -170,12 +129,6 @@ same in every language. Two things are language-specific:
   `type_identifier` (C, C++, TypeScript, Rust, Go, Java, and others), so no
   per-language code is needed. Python (annotations, base classes, aliases) and
   Lua (LuaCATS comments) have their own rules.
-
-## Playground
-
-[`playground/`](playground/) has one intergalactic pizza company written in
-seven languages, each with deeply nested types and a quest. Start with
-`playground/python/main.py`.
 
 ## Development
 

@@ -1,7 +1,7 @@
 [project]
 name = "galactic-pizza"
 version = "0.1.0"
-description = "Intergalactic pizza delivery. A playground for rabbithole.nvim."
+description = "Intergalactic pizza delivery. Test fixture for rabbithole.nvim."
 requires-python = ">=3.12"
 
 [tool.pyright]

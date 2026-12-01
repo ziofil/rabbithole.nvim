@@ -102,7 +102,7 @@ function H.setup()
   require("rabbithole").setup()
 end
 
---- Open a playground file and wait for its language server. Some servers
+--- Open a fixture project file and wait for its language server. Some servers
 --- (rust-analyzer) answer with nothing while indexing, so the definition at
 --- `warm_pattern` is requested until it resolves.
 ---@return integer? buf  nil when the language has no server

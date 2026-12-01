@@ -73,7 +73,7 @@ table.sort(langs)
 for _, lang in ipairs(langs) do
   for _, case in ipairs(cases[lang]) do
     local file, pattern, want = unpack(case)
-    vim.cmd("edit! playground/" .. file)
+    vim.cmd("edit! tests/fixtures/projects/" .. file)
     local buf = vim.api.nvim_get_current_buf()
     local parser_lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype) or vim.bo[buf].filetype
     local has_parser = parser_lang == "lua" or select(2, pcall(vim.treesitter.language.add, parser_lang)) == true

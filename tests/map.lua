@@ -1,4 +1,4 @@
--- End-to-end: opens the type map on a type in each playground with a real
+-- End-to-end: opens the type map on a type in each fixture project with a real
 -- language server, expands everything, and checks the tree.
 --   RABBITHOLE_PARSERS=.parsers nvim --headless --clean -u NONE -l tests/map.lua
 --   REAL_CONFIG=1 nvim --headless -c "luafile tests/map.lua"   (inside your own config)
@@ -11,7 +11,7 @@ local log = H.log
 local cases = {
   {
     lang = "python",
-    file = "playground/python/main.py",
+    file = "tests/fixtures/projects/python/main.py",
     start = [[dispatch = \zsDispatch]],
     initial = {
       "Dispatch > Galaxy > StarSystem",
@@ -32,7 +32,7 @@ local cases = {
   },
   {
     lang = "lua",
-    file = "playground/lua/drone.lua",
+    file = "tests/fixtures/projects/lua/drone.lua",
     start = [[@param fleet \zsFleet]],
     initial = { "Fleet > Drone > Battery", "Fleet > table [builtin]" },
     deep = {
@@ -43,7 +43,7 @@ local cases = {
   },
   {
     lang = "c",
-    file = "playground/c/oven.c",
+    file = "tests/fixtures/projects/c/oven.c",
     start = [[^\s*\zsOven oven]],
     initial = { "Oven > Recipe > BakeStep", "Oven > char [builtin]" },
     deep = { "Oven > Kelvin > uint16_t [builtin]", "Oven > Recipe > BakeStep > Setpoint > Kelvin" },
@@ -54,7 +54,7 @@ local cases = {
   },
   {
     lang = "cpp",
-    file = "playground/cpp/kitchen.cpp",
+    file = "tests/fixtures/projects/cpp/kitchen.cpp",
     start = [[gpc::\zsKitchen kitchen]],
     initial = { "Kitchen > ToppingTray > Topping", "Kitchen > Station" },
     deep = { "Kitchen > ToppingTray > Topping > Grams > uint32_t [external]" },
@@ -62,7 +62,7 @@ local cases = {
   },
   {
     lang = "typescript",
-    file = "playground/typescript/orders.ts",
+    file = "tests/fixtures/projects/typescript/orders.ts",
     start = [[props: \zsCheckoutProps]],
     initial = { "CheckoutProps > Order > Customer", "CheckoutProps > Pick [external]" },
     deep = {
@@ -74,7 +74,7 @@ local cases = {
   },
   {
     lang = "rust",
-    file = "playground/rust/src/main.rs",
+    file = "tests/fixtures/projects/rust/src/main.rs",
     start = [[let dispatcher: \zsDispatcher]],
     initial = { "Dispatcher > Courier > Outcome", "Dispatcher > HashMap [external]" },
     deep = {
@@ -85,7 +85,7 @@ local cases = {
   },
   {
     lang = "go",
-    file = "playground/go/main.go",
+    file = "tests/fixtures/projects/go/main.go",
     start = [[inv := \zsInvoice]],
     initial = { "Invoice > LineItem > Money" },
     deep = { "Invoice > LineItem > Money > Credits > int64 [builtin]", "Invoice > Discount > int [builtin]" },

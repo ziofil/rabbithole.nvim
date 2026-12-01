@@ -5,7 +5,7 @@ Welcome, new hire! Before your first shift you must learn the type system.
 Put the cursor on a type and press <leader>k. Inside a popup, move onto
 another type and press <leader>k again. q closes a popup, Q closes them all.
 
-QUESTS (answers in README.md, in rot13 so you can't peek by accident)
+QUESTS
 
   1. Warm-up:    Which cheeses can a Crust be stuffed with?
   2. Navigator:  What is a Galaxy made of, all the way down to plain floats?

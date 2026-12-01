@@ -7,11 +7,11 @@ doc/tags
 # Playground build output
 __pycache__/
 node_modules/
-playground/rust/target/
-playground/rust/Cargo.lock
-playground/c/oven
-playground/cpp/kitchen
-playground/go/billing
+tests/fixtures/projects/rust/target/
+tests/fixtures/projects/rust/Cargo.lock
+tests/fixtures/projects/c/oven
+tests/fixtures/projects/cpp/kitchen
+tests/fixtures/projects/go/billing
 
 .DS_Store
 *.swp

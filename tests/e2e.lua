@@ -1,4 +1,4 @@
--- End-to-end: walks a chain of popups through each playground with a real
+-- End-to-end: walks a chain of popups through each fixture project with a real
 -- language server. Languages whose server isn't installed are skipped.
 --   nvim --headless --clean -u NONE -l tests/e2e.lua
 --   REAL_CONFIG=1 nvim --headless -c "luafile tests/e2e.lua"   (inside your own config)
@@ -10,7 +10,7 @@ local log = H.log
 local chains = {
   {
     lang = "python",
-    file = "playground/python/main.py",
+    file = "tests/fixtures/projects/python/main.py",
     steps = {
       { [[dispatch = \zsDispatch]], "class Dispatch:" },
       { [[list\[\zsOrderOrDisaster]], "type OrderOrDisaster" },
@@ -23,7 +23,7 @@ local chains = {
   },
   {
     lang = "lua",
-    file = "playground/lua/drone.lua",
+    file = "tests/fixtures/projects/lua/drone.lua",
     steps = {
       { [[@param fleet \zsFleet]], "---@alias Fleet table<string, Drone>" },
       { [[table<string, \zsDrone]], "---@field battery Battery" },
@@ -33,7 +33,7 @@ local chains = {
   },
   {
     lang = "c",
-    file = "playground/c/oven.c",
+    file = "tests/fixtures/projects/c/oven.c",
     steps = {
       { [[^bool oven_start(Oven \*oven, const \zsRecipe]], "typedef BakeStep Recipe[8];" },
       { [[typedef \zsBakeStep Recipe]], "typedef struct {\n    Setpoint target;" },
@@ -43,7 +43,7 @@ local chains = {
   },
   {
     lang = "cpp",
-    file = "playground/cpp/kitchen.cpp",
+    file = "tests/fixtures/projects/cpp/kitchen.cpp",
     steps = {
       { [[gpc::\zsKitchen kitchen]], "class Kitchen {" },
       { [[Station<\zsToppingTray>]], "using ToppingTray" },
@@ -53,7 +53,7 @@ local chains = {
   },
   {
     lang = "typescript",
-    file = "playground/typescript/orders.ts",
+    file = "tests/fixtures/projects/typescript/orders.ts",
     steps = {
       { [[props: \zsCheckoutProps]], "export type CheckoutProps" },
       { [[Pick<\zsOrder]], "type Order = {" },
@@ -63,7 +63,7 @@ local chains = {
   },
   {
     lang = "rust",
-    file = "playground/rust/src/main.rs",
+    file = "tests/fixtures/projects/rust/src/main.rs",
     steps = {
       { [[let dispatcher: \zsDispatcher]], "struct Dispatcher<C: Courier> {" },
       { [[<C: \zsCourier>]], "trait Courier {" },
@@ -74,7 +74,7 @@ local chains = {
   },
   {
     lang = "go",
-    file = "playground/go/main.go",
+    file = "tests/fixtures/projects/go/main.go",
     steps = {
       { [[inv := \zsInvoice]], "Invoice struct {" },
       { [[\[\]\zsLineItem$]], "LineItem struct {" },

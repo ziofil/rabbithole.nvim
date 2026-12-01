@@ -90,7 +90,7 @@ table.sort(langs)
 for _, lang in ipairs(langs) do
   for _, case in ipairs(cases[lang]) do
     local file, pattern, want_first, want_last = unpack(case)
-    vim.cmd("edit! playground/" .. file)
+    vim.cmd("edit! tests/fixtures/projects/" .. file)
     local buf = vim.api.nvim_get_current_buf()
     -- The parser this file really uses (e.g. Nvim treats .h as C++).
     local parser_lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype) or vim.bo[buf].filetype
@@ -130,7 +130,7 @@ local indent_cases = {
 }
 for _, case in ipairs(indent_cases) do
   local file, pattern, want_first, want_last = unpack(case)
-  vim.cmd("edit! playground/" .. file)
+  vim.cmd("edit! tests/fixtures/projects/" .. file)
   local buf = vim.api.nvim_get_current_buf()
   vim.fn.cursor(1, 1)
   local found = vim.fn.search(pattern, "cW")
