@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  format:
+    name: stylua
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JohnnyMorganz/stylua-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: 2.3.0
+          args: --check lua plugin tests
+
+  test:
+    name: tests (nvim ${{ matrix.nvim }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        nvim: [v0.11.0, stable, nightly]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.nvim }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-analyzer
+
+      - name: Install language servers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm install --global pyright@1.1.390 typescript@5.6.3 typescript-language-server@4.3.3
+          go install golang.org/x/tools/gopls@v0.17.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -q && sudo apt-get install -y -q clangd
+          mkdir -p "$HOME/lua-language-server"
+          gh release download --repo LuaLS/lua-language-server --pattern '*-linux-x64.tar.gz' --output luals.tar.gz
+          tar -xzf luals.tar.gz -C "$HOME/lua-language-server"
+          echo "$HOME/lua-language-server/bin" >> "$GITHUB_PATH"
+
+      - name: Cache treesitter parsers
+        uses: actions/cache@v4
+        with:
+          path: .parsers
+          key: parsers-${{ runner.os }}-${{ hashFiles('scripts/build-parsers.sh') }}
+
+      - name: Build treesitter parsers
+        run: scripts/build-parsers.sh
+
+      - name: Help tags
+        run: nvim --headless --clean -u NONE -c "helptags doc" -c "qa!"
+
+      - name: Which lines are shown, per language
+        env:
+          RABBITHOLE_PARSERS: .parsers
+          RABBITHOLE_REQUIRE_ALL: "1"
+        run: nvim --headless --clean -u NONE -l tests/extent.lua
+
+      - name: Which type names the map finds, per language
+        env:
+          RABBITHOLE_PARSERS: .parsers
+          RABBITHOLE_REQUIRE_ALL: "1"
+        run: nvim --headless --clean -u NONE -l tests/refs.lua
+
+      - name: Type map with real language servers
+        env:
+          RABBITHOLE_PARSERS: .parsers
+          RABBITHOLE_REQUIRE_ALL: "1"
+        run: nvim --headless --clean -u NONE -l tests/map.lua
+
+      - name: Popup chains with real language servers
+        env:
+          RABBITHOLE_PARSERS: .parsers
+          RABBITHOLE_REQUIRE_ALL: "1"
+        run: nvim --headless --clean -u NONE -l tests/e2e.lua
+
+      - name: Popup stacking and closing
+        env:
+          RABBITHOLE_TS: "1"
+          RABBITHOLE_PARSERS: .parsers
+        run: nvim --headless --clean -u NONE -l tests/smoke.lua

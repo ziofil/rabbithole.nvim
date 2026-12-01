@@ -1,0 +1,247 @@
+*rabbithole.txt*  Follow a type all the way down
+
+Rabbithole shows what a type is made of. <leader>K opens a map: a tree of
+every type the one under the cursor is built from, resolved through your
+language server, down to the builtins. <leader>k opens the definition in a
+popup; press it again inside the popup to stack another one on top.
+
+==============================================================================
+CONTENTS                                                *rabbithole-contents*
+
+  1. Introduction ............................ |rabbithole-intro|
+  2. Setup ................................... |rabbithole-setup|
+  3. The type map ............................ |rabbithole-map|
+  4. Popups .................................. |rabbithole-popups|
+  5. Configuration ........................... |rabbithole-config|
+  6. Lua API ................................. |rabbithole-api|
+  7. Languages ............................... |rabbithole-languages|
+  8. Health .................................. |rabbithole-health|
+
+==============================================================================
+1. INTRODUCTION                                            *rabbithole-intro*
+
+Two ways down the hole:
+
+- The type map (<leader>K) shows the whole structure of a type at once, as a
+  tree you can expand and collapse.
+- Popups (<leader>k) show one definition at a time. Each new popup stacks on
+  top of the last, slightly offset, so you can see the chain you followed.
+
+Popups show the real file, so the language server, treesitter and your
+mappings all work inside them. Edits made in a popup change that file.
+
+Requirements:
+- Neovim 0.11 or newer
+- A language server attached to the buffer
+- Recommended: the treesitter parser for the language. The map needs it to
+  find type names (except in Lua, where types live in LuaCATS comments).
+
+==============================================================================
+2. SETUP                                                   *rabbithole-setup*
+
+With lazy.nvim: >lua
+    {
+      "ziofil/rabbithole.nvim",
+      event = "LspAttach",
+      opts = {},
+    }
+<
+With Neovim's built-in package manager (0.12+): >lua
+    vim.pack.add({ "https://github.com/ziofil/rabbithole.nvim" })
+    require("rabbithole").setup()
+<
+setup() creates the <leader>k and <leader>K mappings. Without setup(), the
+commands and the Lua API still work with the default options.
+
+==============================================================================
+3. THE TYPE MAP                                              *rabbithole-map*
+
+<leader>K on a type opens the map: >
+    ╭ 🐇 Dispatch ───────────────────────────────────────╮
+    │▾ Dispatch                dispatch.py:17            │
+    │├─ ▾ Galaxy               cosmos.py:38              │
+    ││  ├─ · dict              builtin                   │
+    ││  └─ ▸ StarSystem        cosmos.py:33              │
+    │├─ ▾ Courier              couriers.py:19            │
+    ││  ├─ ◦ Protocol          typing.py:2091 (library)  │
+    ││  └─ ▸ DeliveryReceipt   couriers.py:27            │
+    │└─ ▾ Route                dispatch.py:10            │
+    │   └─ ▸ Planet            cosmos.py:17              │
+<
+Rabbithole finds the type names inside the definition, asks the language
+server where each one is defined, and repeats. Two levels are shown when the
+map opens; expand further as you go.
+
+Markers:
+    ▸  a type you can expand
+    ▾  an expanded type
+    •  a type made of nothing else (or only of builtins)
+    ◦  a type outside your project: standard library, dependencies
+    ·  a builtin type (int, str, uint16_t, ...)
+    ↺  a cycle: the type refers back to itself or to a type above it
+    ?  the language server found no definition
+    …  still resolving
+
+A type is expanded only where it first appears (the shallowest, then the
+leftmost). Further appearances show "(see above)" and stay collapsed; press
+`l` on one to expand it there too.
+
+Type parameters, such as `T` in `Draft<T>`, are left out: they are defined
+inside the type itself.
+
+Keys in the map:
+    l, <Right>    expand; on an expanded type, go to its first child
+    h, <Left>     collapse; on a collapsed type, go to its parent
+    E             expand everything below the cursor, see |rabbithole-config|
+    <CR>          open the definition in a popup (also <leader>k)
+    o             open the definition in the window you came from
+    q, <Esc>      close the map
+
+                                                            *:RabbitholeMap*
+:RabbitholeMap           Same as <leader>K.
+
+==============================================================================
+4. POPUPS                                                 *rabbithole-popups*
+
+<leader>k        Open a popup with the definition under the cursor. Works in
+                 normal windows, inside popups and in the map.
+
+q                Inside a popup: close the top popup and go back to the one
+                 below it.
+
+Q                Inside a popup: close all popups and go back to the window
+                 you started in.
+
+Outside a popup, `q` and `Q` keep their usual meaning (recording a macro,
+replaying it). Moving to a normal window closes all popups and the map.
+
+When the language server returns several definitions, Rabbithole uses the
+one in the same file, then one inside the project, and the popup title says
+how many others there were, e.g. "drone.lua:31 (+1 more)".
+
+                                                               *:Rabbithole*
+:Rabbithole              Same as <leader>k.
+
+                                                          *:RabbitholeClose*
+:RabbitholeClose         Close the top popup.
+:RabbitholeClose!        Close all popups.
+
+==============================================================================
+5. CONFIGURATION                                          *rabbithole-config*
+
+Defaults: >lua
+    require("rabbithole").setup({
+      keymap = "<leader>k",
+      map_keymap = "<leader>K",
+      method = "textDocument/definition",
+      close_key = "q",
+      close_all_key = "Q",
+      offset = { row = 2, col = 4 },
+      min_width = 40,
+      max_width = 100,
+      max_height = 20,
+      border = nil,
+      close_on_leave = true,
+      map = {
+        initial_depth = 2,
+        max_depth = 8,
+        max_nodes = 400,
+        max_height = 30,
+      },
+    })
+<
+keymap, map_keymap ~
+    Normal-mode keys that open a popup and the map. `false` creates no
+    mapping.
+
+method ~
+    The language server request used to find definitions.
+    "textDocument/typeDefinition" is handy on variables: on `x` in
+    `x: CowPair` it goes to `CowPair` instead of to where `x` is defined.
+
+close_key, close_all_key ~
+    Keys that close the top popup, or all of them, from inside a popup.
+    `false` disables the key.
+
+offset ~
+    How far each popup is moved down (`row`) and right (`col`) relative to
+    the one below it.
+
+min_width, max_width, max_height ~
+    Popup size limits, in screen cells. Popups are sized to fit the
+    definition within these limits.
+
+border ~
+    Border of popups and the map, as in |nvim_open_win()|. `nil` uses
+    'winborder' when it is set and "rounded" otherwise. With "none" there is
+    no title and no key hints.
+
+close_on_leave ~
+    Close popups and the map when focus moves to a normal window.
+
+map.initial_depth ~
+    How many levels are resolved when the map opens.
+
+map.max_depth, map.max_nodes ~
+    Limits for `E`: how many levels below the cursor, and how many types in
+    total, before it stops.
+
+map.max_height ~
+    The map's maximum height, in lines.
+
+==============================================================================
+6. LUA API                                                   *rabbithole-api*
+
+                                                          *rabbithole.map()*
+require("rabbithole").map()
+    Open the type map for the type under the cursor.
+
+                                                         *rabbithole.peek()*
+require("rabbithole").peek()
+    Open a popup with the definition under the cursor.
+
+                                                        *rabbithole.close()*
+require("rabbithole").close()
+    Close the top popup.
+
+                                                    *rabbithole.close_all()*
+require("rabbithole").close_all()
+    Close all popups.
+
+                                                        *rabbithole.depth()*
+require("rabbithole").depth()
+    Return the number of open popups.
+
+==============================================================================
+7. LANGUAGES                                           *rabbithole-languages*
+
+Finding a definition is a standard language-server request, so that part
+works in every language. Two things are language-specific:
+
+Which lines make up a definition (the size of a popup, and where the map
+looks for type names). Rabbithole tries, in order:
+1. Treesitter, if the language's parser is installed. Rabbithole climbs from
+   the name to the outermost node inside a container (the file, a block or
+   body, a `*_list` node, a preprocessor conditional) and adds the comments
+   and attributes directly above it. Types defined in comments, such as
+   LuaCATS `---@class` and `---@alias`, get their whole annotation block.
+2. The range sent by the language server, if it spans several lines.
+3. Indentation, plus bracket matching for C-style `typedef struct {...} Name;`.
+
+Which names in a definition are types (for the map):
+- Most grammars mark them as `type_identifier` (C, C++, TypeScript, Rust,
+  Go, Java, and others), and builtins as `primitive_type` or
+  `predefined_type`. This needs no per-language code.
+- Python: names in annotations, base classes and alias right-hand sides.
+- Lua: types in LuaCATS annotations (`---@field`, `---@alias`, ...).
+
+Tested with Python, Lua, C, C++, TypeScript, Rust and Go.
+
+==============================================================================
+8. HEALTH                                                 *rabbithole-health*
+
+Run `:checkhealth rabbithole` from a source file. It checks the Neovim
+version, the mappings, and whether the file has a language server and a
+treesitter parser.
+
+ vim:tw=78:ts=8:ft=help:norl:
