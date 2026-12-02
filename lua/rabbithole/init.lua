@@ -14,7 +14,6 @@ local defaults = {
   method = "textDocument/definition", -- or "textDocument/typeDefinition"
   close_key = "q", -- close the top popup
   close_all_key = "Q", -- close every popup
-  offset = { row = 2, col = 4 }, -- shift of each popup relative to the one below
   min_width = 40,
   max_width = 100,
   max_height = 20,
@@ -113,18 +112,23 @@ local function clamp(v, lo, hi)
   return math.max(lo, math.min(v, hi))
 end
 
----@return integer row, integer col  editor coordinates for the next popup
-local function next_position()
-  local top = stack[#stack]
-  if top then
-    local cfg = vim.api.nvim_win_get_config(top)
-    return cfg.row + M.config.offset.row, cfg.col + M.config.offset.col
-  end
-  -- First popup: just below the cursor.
+--- Where to put a popup of `height` lines (plus border) so that the cursor
+--- line it was opened from stays visible: just below it, or just above it if
+--- there is more room there. Works the same from a normal window or a popup.
+---@return integer row, integer col, integer height  editor coordinates and the height that fits
+local function next_position(height, rows)
   local win = vim.api.nvim_get_current_win()
   local pos = vim.api.nvim_win_get_cursor(win)
   local sp = vim.fn.screenpos(win, pos[1], pos[2] + 1)
-  return sp.row, math.max(sp.col - 1, 0)
+  local col = math.max(sp.col - 1, 0)
+  -- sp.row is 1-based, so as a 0-based row it is the line under the cursor.
+  local below = rows - sp.row -- free lines under the cursor line
+  local above = sp.row - 1 -- free lines over it
+  if height + 2 <= below or below >= above then
+    return sp.row, col, math.max(math.min(height, below - 2), 1)
+  end
+  height = math.max(math.min(height, above - 2), 1)
+  return sp.row - 1 - (height + 2), col, height
 end
 
 --- Open a popup showing `loc`, on top of the current stack.
@@ -152,7 +156,8 @@ function M.open_location(loc)
   width = math.min(width, M.config.max_width, cols - 2)
   local height = math.min(#lines, M.config.max_height, rows - 2)
 
-  local row, c = next_position()
+  local row, c
+  row, c, height = next_position(height, rows)
   -- Keep the popup on screen (+2 accounts for the border).
   row = clamp(row, 0, math.max(rows - height - 2, 0))
   c = clamp(c, 0, math.max(cols - width - 2, 0))

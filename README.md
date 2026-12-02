@@ -16,10 +16,10 @@ Expand with `l`, collapse with `h`, expand a whole branch with `E`. Press
 ## Popups
 
 `<leader>k` opens a type's definition in a popup. Press it again inside the
-popup and a new one opens on top, slightly offset, so you can see the chain
-you followed:
+popup and a new one opens right under the line you were on, so you can see
+the chain you followed:
 
-<img src="assets/popups.png" alt="Four stacked definition popups, each slightly offset" width="700">
+<img src="assets/popups.png" alt="Stacked definition popups, each opened under the line it came from" width="700">
 
 Each popup shows the real file, so the language server, treesitter and your
 mappings all work inside it.
@@ -99,7 +99,6 @@ require("rabbithole").setup({
   method = "textDocument/definition", -- or "textDocument/typeDefinition"
   close_key = "q",
   close_all_key = "Q",
-  offset = { row = 2, col = 4 },      -- shift between stacked popups
   min_width = 40,
   max_width = 100,
   max_height = 20,

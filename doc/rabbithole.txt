@@ -24,8 +24,8 @@ Two ways down the hole:
 
 - The type map (<leader>K) shows the whole structure of a type at once, as a
   tree you can expand and collapse.
-- Popups (<leader>k) show one definition at a time. Each new popup stacks on
-  top of the last, slightly offset, so you can see the chain you followed.
+- Popups (<leader>k) show one definition at a time. Each new popup opens
+  right under the line it came from, so you can see the chain you followed.
 
 Popups show the real file, so the language server, treesitter and your
 mappings all work inside them. Edits made in a popup change that file.
@@ -136,7 +136,6 @@ Defaults: >lua
       method = "textDocument/definition",
       close_key = "q",
       close_all_key = "Q",
-      offset = { row = 2, col = 4 },
       min_width = 40,
       max_width = 100,
       max_height = 20,
@@ -162,10 +161,6 @@ method ~
 close_key, close_all_key ~
     Keys that close the top popup, or all of them, from inside a popup.
     `false` disables the key.
-
-offset ~
-    How far each popup is moved down (`row`) and right (`col`) relative to
-    the one below it.
 
 min_width, max_width, max_height ~
     Popup size limits, in screen cells. Popups are sized to fit the

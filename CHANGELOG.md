@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Popups open right under the line they were opened from (or just above it,
+  when there is more room there), so that line stays visible. This replaces
+  the fixed `offset` option, which has been removed.
+
 ## v0.1.0 (2026-12-01)
 
 First release.
